@@ -1,0 +1,17 @@
+## Local configuration files
+local.properties
+.idea/
+*.iml
+
+## Gradle
+.gradle/
+build/
+out/
+
+## Android
+*.apk
+*.aab
+*.dex
+captures/
+.externalNativeBuild
+.cxx

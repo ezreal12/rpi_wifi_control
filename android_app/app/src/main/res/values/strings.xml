@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RPi WiFi Control</string>
+
+    <!-- Device select -->
+    <string name="device_select_title">Select RPi Device</string>
+    <string name="device_select_paired_label">Paired Devices</string>
+    <string name="device_select_open_settings">Open System Pairing Screen</string>
+    <string name="device_select_no_devices">No paired devices</string>
+    <string name="device_select_connecting">Connecting…</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_wifi_card">Current WiFi</string>
+    <string name="dashboard_system_card">System Info</string>
+    <string name="dashboard_network_card">Network Status</string>
+    <string name="dashboard_action_wifi">Manage WiFi</string>
+    <string name="dashboard_action_reboot">Reboot</string>
+    <string name="dashboard_action_shutdown">Shutdown</string>
+    <string name="dashboard_disconnected">Disconnected</string>
+
+    <!-- WiFi Management -->
+    <string name="wifi_title">WiFi Management</string>
+    <string name="wifi_tab_profiles">Saved Profiles</string>
+    <string name="wifi_tab_scan">Nearby Networks</string>
+    <string name="wifi_action_connect">Connect</string>
+    <string name="wifi_action_switch">Switch</string>
+    <string name="wifi_action_forget">Forget</string>
+    <string name="wifi_password_hint">Password</string>
+    <string name="wifi_connect_dialog_title">Connect to %1$s</string>
+    <string name="wifi_add_hidden">Add Hidden Network</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_alias">Device Alias</string>
+    <string name="settings_auto_reconnect">Auto Reconnect</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System Default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_about">About</string>
+
+    <!-- Common -->
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_loading">Loading…</string>
+    <string name="common_error">Error</string>
+
+    <!-- Confirm dialogs -->
+    <string name="confirm_reboot_title">Reboot device?</string>
+    <string name="confirm_reboot_message">The RPi will reboot. The connection will be lost for about a minute.</string>
+    <string name="confirm_shutdown_title">Shut down device?</string>
+    <string name="confirm_shutdown_message">The RPi will shut down. You must power it on manually.</string>
+    <string name="confirm_forget_title">Forget profile</string>
+    <string name="confirm_forget_message">Forget profile %1$s?</string>
+
+    <!-- Permissions -->
+    <string name="permission_bluetooth_required">Bluetooth permission required</string>
+    <string name="permission_grant">Grant Permission</string>
+</resources>
