@@ -1,0 +1,19 @@
+[Unit]
+Description=RPi WiFi Control over Bluetooth
+Documentation=https://github.com/local/rpi_wifi_control
+After=bluetooth.service NetworkManager.service
+Requires=bluetooth.service NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -m rpi_wifi_control
+WorkingDirectory=/opt/rpi-wifi-control
+Restart=on-failure
+RestartSec=5
+User=root
+StandardOutput=journal
+StandardError=journal
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

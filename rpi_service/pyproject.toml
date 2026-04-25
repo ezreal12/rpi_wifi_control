@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rpi-wifi-control"
+version = "0.1.0"
+description = "Bluetooth-controlled WiFi management for Raspberry Pi 4/5"
+requires-python = ">=3.11"
+authors = [{name = "axc", email = "axc@frameout.co.kr"}]
+license = {text = "MIT"}
+readme = "README.md"
+keywords = ["raspberry-pi", "bluetooth", "wifi", "networkmanager", "spp", "rfcomm"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: System :: Networking",
+]
+dependencies = [
+  # 시스템 패키지로 설치되므로 여기에는 명시하지 않습니다:
+  #   python3-dbus, python3-gi (BlueZ/NetworkManager D-Bus 호출용)
+  #   python3-yaml (설정 파일 파싱용)
+  # 외부 PyPI 의존성은 가능한 한 0개를 유지합니다.
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7",
+  "pytest-asyncio>=0.21",
+]
+
+[project.scripts]
+rpi-wifi-control = "rpi_wifi_control.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
