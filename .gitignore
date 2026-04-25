@@ -33,9 +33,18 @@ android_app/.cxx/
 
 # Claude Code working state (shared rules are kept; transient state is not)
 .claude-backup-*/
+.claude/state/
+.claude/logs/
 .learnings/
 .memory/
 proposals/
+
+# Android Studio / Kotlin IDE state
+android_app/.claude/
+android_app/.kotlin/
+
+# Temp files used by automation
+/tmp/commit_msg_*.txt
 
 # Local node / mcp state (none currently, but defensive)
 node_modules/
