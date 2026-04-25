@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "claude-progress",
+  "type": "object",
+  "required": ["schema_version", "features", "current_sprint", "handoff_notes"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "status": {
+            "enum": ["pending", "in_progress", "completed", "blocked"]
+          },
+          "acceptance_criteria": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "current_sprint": { "type": ["string", "null"] },
+    "handoff_notes": { "type": "string" },
+    "last_commit": { "type": ["string", "null"] },
+    "last_session_end": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

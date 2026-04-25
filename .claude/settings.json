@@ -1,0 +1,149 @@
+{
+  "env": {
+    "ENABLE_LSP_TOOL": "1",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "50",
+    "CLAUDE_CODE_NO_FLICKER": "1"
+  },
+  "permissions": {
+    "allow": ["Read", "Glob", "Grep"],
+    "deny": [
+      "mcp__tavily__tavily_research",
+
+      "Read(src/**)",
+      "Read(lib/**)",
+      "Read(app/**)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(secrets/**)",
+
+      "Edit(CLAUDE.md)",
+      "Edit(.claude/rules/**)",
+      "Write(CLAUDE.md)",
+      "Write(.claude/rules/**)",
+
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Write(.env)",
+      "Write(.env.*)",
+      "Edit(secrets/**)",
+      "Write(secrets/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__tavily__tavily_research",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'BLOCKED: tavily_research is disabled. Use tavily_search instead.' && exit 2"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/bash-safety-guard.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-no-verify.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/branch-guard.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-commit-check.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/git-push-confirm.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-init-direct-commit.sh"}
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-sensitive-files.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-tests.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-lockfiles.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-claude-md-over-limit.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-claude-md-auto-edit.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-style-rules-in-claude-md.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-if-no-contract.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/validate-contract-transition.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/enforce-shared-todo-lock.sh"}
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pdf-to-text.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/enforce-evaluator-no-source-read.sh"}
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/auto-format.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/typecheck.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-on-edit.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/update-progress-json.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/taste-invariants-lint.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/append-negotiation-history.sh"}
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {"type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/_lib/python3.sh \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/reflection-reminder.py"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/dispatch-auditor.sh"},
+          {"type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/auto-test.sh"}
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {"type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/notify.sh"}
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {"type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh"}
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {"type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-end-summary.sh"}
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/prompt-logger.sh"},
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/warn-external-knowledge.sh"}
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {"type": "command", "command": "cat | \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/subagent-verify.sh"}
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {"type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/precompact.sh"}
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {"type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/postcompact-reinject.sh"}
+        ]
+      }
+    ]
+  }
+}

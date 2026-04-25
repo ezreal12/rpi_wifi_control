@@ -1,0 +1,42 @@
+# OS / IDE
+.DS_Store
+*.swp
+*.swo
+.idea/
+*.iml
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Gradle / Android
+android_app/.gradle/
+android_app/build/
+android_app/app/build/
+android_app/local.properties
+android_app/captures/
+android_app/.externalNativeBuild/
+android_app/.cxx/
+*.apk
+*.aab
+*.dex
+
+# Claude Code working state (shared rules are kept; transient state is not)
+.claude-backup-*/
+.learnings/
+.memory/
+proposals/
+
+# Local node / mcp state (none currently, but defensive)
+node_modules/
+*.log

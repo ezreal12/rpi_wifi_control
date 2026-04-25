@@ -1,0 +1,32 @@
+# Sprint Contract v2 - see specification §11
+sprint_id: "XXX"
+status: "draft"  # draft → draft_v2 → agreed
+app_url: null  # populated before Evaluator round
+
+features:
+  - id: "F-001"
+    title: "Feature title"
+    testable_behaviors:
+      - "User can click X and see Y"
+    acceptance_criteria:
+      - id: "AC-001-1"
+        description: "..."
+      # ≥3 per feature
+    depends_on: []
+
+hard_failures:
+  - "App crashes on first load"
+  - "Accessibility violations in axe-core"
+  - "Any hardcoded secret in client bundle"
+
+thresholds:
+  design_quality: 3.5
+  originality: 3.5
+  craft: 4.0
+  functionality: 4.5
+
+negotiation_history:
+  - round: 1
+    agent: "planner"
+    action: "draft"
+    changes: []
