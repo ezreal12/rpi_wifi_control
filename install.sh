@@ -243,15 +243,17 @@ apply_bt_main_conf() {
 
     local tmp
     tmp="$(mktemp)"
-    # awk: [General] 섹션의 Class/DiscoverableTimeout/PairableTimeout 키 갱신,
-    # 없으면 [General] 끝에 추가. 다른 섹션은 그대로 유지.
+    # awk: [General] 섹션의 Class/DiscoverableTimeout/PairableTimeout/JustWorksRepairing
+    # 키 갱신, 없으면 [General] 끝에 추가. 다른 섹션은 그대로 유지.
+    # JustWorksRepairing=always — LTK 미스매치 시 자동 재페어링 허용 (헤드리스 안정성).
     awk '
-    BEGIN { in_g=0; seen_g=0; hc=0; hd=0; hp=0 }
+    BEGIN { in_g=0; seen_g=0; hc=0; hd=0; hp=0; hj=0 }
     /^\[/ {
         if (in_g==1) {
             if (!hc) print "Class = 0x000100"
             if (!hd) print "DiscoverableTimeout = 0"
             if (!hp) print "PairableTimeout = 0"
+            if (!hj) print "JustWorksRepairing = always"
         }
         in_g = ($0 == "[General]") ? 1 : 0
         if (in_g) seen_g = 1
@@ -260,24 +262,27 @@ apply_bt_main_conf() {
     in_g && /^[[:space:]]*Class[[:space:]]*=/                 { print "Class = 0x000100"; hc=1; next }
     in_g && /^[[:space:]]*DiscoverableTimeout[[:space:]]*=/   { print "DiscoverableTimeout = 0"; hd=1; next }
     in_g && /^[[:space:]]*PairableTimeout[[:space:]]*=/       { print "PairableTimeout = 0"; hp=1; next }
+    in_g && /^[[:space:]]*JustWorksRepairing[[:space:]]*=/    { print "JustWorksRepairing = always"; hj=1; next }
     { print }
     END {
         if (in_g==1) {
             if (!hc) print "Class = 0x000100"
             if (!hd) print "DiscoverableTimeout = 0"
             if (!hp) print "PairableTimeout = 0"
+            if (!hj) print "JustWorksRepairing = always"
         } else if (seen_g==0) {
             print ""
             print "[General]"
             print "Class = 0x000100"
             print "DiscoverableTimeout = 0"
             print "PairableTimeout = 0"
+            print "JustWorksRepairing = always"
         }
     }
     ' "${BT_MAIN_CONF}" > "${tmp}"
     mv "${tmp}" "${BT_MAIN_CONF}"
     chmod 644 "${BT_MAIN_CONF}"
-    log_ok "${BT_MAIN_CONF} 업데이트 (Class/DiscoverableTimeout/PairableTimeout)"
+    log_ok "${BT_MAIN_CONF} 업데이트 (Class/DiscoverableTimeout/PairableTimeout/JustWorksRepairing)"
 }
 
 # ---------- Step 5: systemd 서비스 등록 ----------
