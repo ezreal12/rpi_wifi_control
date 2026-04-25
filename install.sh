@@ -120,8 +120,10 @@ step1_precheck() {
         # shellcheck disable=SC1091
         codename="$(. /etc/os-release && echo "${VERSION_CODENAME:-}")"
     fi
-    [[ "${codename}" == "bookworm" ]] \
-        || die "지원하지 않는 OS 코드네임: '${codename:-unknown}'. Raspberry Pi OS Bookworm 전용입니다."
+    case "${codename}" in
+        bookworm|trixie) ;;
+        *) die "지원하지 않는 OS 코드네임: '${codename:-unknown}'. Raspberry Pi OS Bookworm 또는 Debian Trixie 전용입니다." ;;
+    esac
     log_ok "OS 코드네임 확인: ${codename}"
 
     # 64-bit 확인
