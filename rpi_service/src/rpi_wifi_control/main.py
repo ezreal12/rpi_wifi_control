@@ -19,6 +19,7 @@ from .config import load_config
 from .event_broadcaster import EventBroadcaster
 from .logging_config import setup_logging
 from .network_monitor import NetworkMonitor
+from .pairing_agent import PairingAgent
 from .spp_server import SppServer
 from .system_controller import SystemController
 from .wifi_controller import WifiController
@@ -75,6 +76,11 @@ async def amain() -> None:
         alias=getattr(config, "bt_alias", "RPi-WiFi-Control"),
     )
 
+    # 5-1) PairingAgent — Just-Works 페어링 + 자동 Trust 처리.
+    # SPP 프로필이 시작되기 전에 Agent가 등록되어 있어야 BlueZ가 inbound
+    # 페어링/인증 요청을 우리에게 라우팅한다.
+    pairing_agent = PairingAgent()
+
     # 6) graceful shutdown signal handlers
     stop_event = asyncio.Event()
 
@@ -97,6 +103,16 @@ async def amain() -> None:
             await monitor.start()
         except Exception:
             logger.exception("network_monitor start failed (continuing)")
+        # PairingAgent는 spp_server 보다 먼저 등록 (inbound 페어링 대비).
+        # 등록 실패는 fatal 아님 — 사용자가 수동으로 bt-agent를 띄운 경우 등.
+        try:
+            pairing_agent.start()
+            logger.info("PairingAgent started")
+        except Exception:
+            logger.warning(
+                "PairingAgent start failed — continuing without in-process agent",
+                exc_info=True,
+            )
         try:
             await spp_server.start()
         except Exception:
@@ -112,6 +128,11 @@ async def amain() -> None:
             await spp_server.stop()
         except Exception:
             logger.exception("spp_server stop failed")
+        try:
+            pairing_agent.stop()
+            logger.info("PairingAgent stopped")
+        except Exception:
+            logger.exception("pairing_agent stop failed")
         try:
             await monitor.stop()
         except Exception:
