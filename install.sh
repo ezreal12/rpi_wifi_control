@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # RPi WiFi Control — 올인원 설치 스크립트
-# 대상: 라즈베리파이 4/5 + Raspberry Pi OS Bookworm 64-bit
+# 대상: NVIDIA Jetson (JetPack / Ubuntu 22.04 Jammy) 또는 라즈베리파이 4/5 + Raspberry Pi OS Bookworm 64-bit
 # 사용법: sudo bash install.sh [--uninstall|--reinstall|--no-enable|--bt-name 이름|--help]
 
 set -euo pipefail
@@ -16,8 +16,9 @@ readonly SOURCE_PKG_DIR="${SCRIPT_DIR}/rpi_service/src/rpi_wifi_control"
 readonly SOURCE_SERVICE_FILE="${SCRIPT_DIR}/systemd/${SERVICE_NAME}"
 readonly BT_MAIN_CONF="/etc/bluetooth/main.conf"
 readonly BT_MAIN_CONF_BAK="/etc/bluetooth/main.conf.bak"
+# Ubuntu(JetPack)에서 sdptool은 bluez 패키지에 포함되므로 bluez-tools 불필요
 readonly REQUIRED_PACKAGES=(
-    bluez bluez-tools python3 python3-pip
+    bluez python3 python3-pip
     python3-dbus python3-gi network-manager rfkill
 )
 
@@ -32,7 +33,7 @@ fi
 # ---------- 옵션 변수 (기본값) ----------
 ACTION="install"          # install | uninstall | reinstall
 NO_ENABLE=0
-BT_ALIAS="RPi-WiFi-Control"
+BT_ALIAS="Jetson-WiFi-Control"
 
 # ---------- 유틸리티 ----------
 log_info()  { echo -e "${C_INFO}[정보]${C_RESET} $*"; }
@@ -58,12 +59,12 @@ RPi WiFi Control — 설치 스크립트
                          /etc/rpi-wifi-control, systemd unit 삭제)
     --reinstall          기존 설치를 정리한 뒤 재설치
     --no-enable          systemd enable/start 생략 (수동 기동 시)
-    --bt-name "이름"     Bluetooth alias 커스터마이즈 (기본: RPi-WiFi-Control)
+    --bt-name "이름"     Bluetooth alias 커스터마이즈 (기본: Jetson-WiFi-Control)
     --help               이 도움말을 출력하고 종료
 
 대상 환경:
-    • 라즈베리파이 4 또는 5
-    • Raspberry Pi OS Bookworm (64-bit, aarch64)
+    • NVIDIA Jetson 시리즈 (JetPack / Ubuntu 22.04 Jammy, aarch64)
+    • 라즈베리파이 4 또는 5 (Raspberry Pi OS Bookworm, aarch64)
     • 인터넷 연결 필요 (apt 패키지 다운로드)
 
 설치 위치:
@@ -102,16 +103,23 @@ step1_precheck() {
     require_root
     log_ok "root 권한 확인"
 
-    # RPi 모델 (device-tree/model 끝에 NUL 바이트 있어 tr 로 제거)
+    # 디바이스 모델 확인 (device-tree/model 끝에 NUL 바이트 있어 tr 로 제거)
     local model_file="/proc/device-tree/model"
-    [[ -r "${model_file}" ]] || die "라즈베리파이 모델을 확인할 수 없습니다 (${model_file} 없음). RPi 4/5 전용입니다."
-    local model
-    model="$(tr -d '\0' < "${model_file}")"
-    [[ "${model}" =~ "Raspberry Pi 4" || "${model}" =~ "Raspberry Pi 5" ]] \
-        || die "지원하지 않는 모델: '${model}'. RPi 4 또는 RPi 5 전용입니다."
-    log_ok "RPi 모델 확인: ${model}"
+    local model=""
+    if [[ -r "${model_file}" ]]; then
+        model="$(tr -d '\0' < "${model_file}")"
+    fi
+    if [[ "${model}" =~ "Raspberry Pi 4" || "${model}" =~ "Raspberry Pi 5" ]]; then
+        log_ok "RPi 모델 확인: ${model}"
+    elif [[ "${model}" =~ "NVIDIA Jetson" || "${model}" =~ "Jetson" ]]; then
+        log_ok "Jetson 모델 확인: ${model}"
+    elif [[ -n "${model}" ]]; then
+        log_warn "미검증 모델: '${model}'. 계속 진행하지만 일부 기능이 동작하지 않을 수 있습니다."
+    else
+        log_warn "device-tree 모델 정보를 읽을 수 없습니다 (계속 진행)."
+    fi
 
-    # OS 코드네임 (bookworm)
+    # OS 코드네임 확인
     local codename=""
     if command -v lsb_release &>/dev/null; then
         codename="$(lsb_release -cs 2>/dev/null || true)"
@@ -121,10 +129,10 @@ step1_precheck() {
         codename="$(. /etc/os-release && echo "${VERSION_CODENAME:-}")"
     fi
     case "${codename}" in
-        bookworm|trixie) ;;
-        *) die "지원하지 않는 OS 코드네임: '${codename:-unknown}'. Raspberry Pi OS Bookworm 또는 Debian Trixie 전용입니다." ;;
+        bookworm|trixie)       log_ok "OS 코드네임 확인: ${codename} (Raspberry Pi OS / Debian)" ;;
+        jammy|focal|noble)     log_ok "OS 코드네임 확인: ${codename} (Ubuntu / JetPack)" ;;
+        *) die "지원하지 않는 OS 코드네임: '${codename:-unknown}'. Raspberry Pi OS Bookworm, Debian Trixie, 또는 Ubuntu Jammy(22.04) 이상이 필요합니다." ;;
     esac
-    log_ok "OS 코드네임 확인: ${codename}"
 
     # 64-bit 확인
     local arch
@@ -184,13 +192,20 @@ step3_deploy_app() {
     mkdir -p "${CONFIG_DIR}"
     chmod 755 "${CONFIG_DIR}"
     if [[ ! -f "${CONFIG_FILE}" ]]; then
+        # WiFi 인터페이스 자동 감지 (wlan0 폴백)
+        local wifi_iface
+        wifi_iface="$(nmcli -t -f DEVICE,TYPE device 2>/dev/null \
+            | grep ':wifi$' | grep -v '^p2p' | head -1 | cut -d: -f1)"
+        wifi_iface="${wifi_iface:-wlan0}"
+        log_info "WiFi 인터페이스 감지: ${wifi_iface}"
+
         cat > "${CONFIG_FILE}" <<EOF
-# RPi WiFi Control 설정
+# WiFi Control 설정
 # 변경 후 'sudo systemctl restart rpi-wifi-control' 으로 재시작하세요.
 
 bt_alias: "${BT_ALIAS}"
 log_level: "INFO"
-wifi_interface: "wlan0"
+wifi_interface: "${wifi_iface}"
 EOF
         chmod 644 "${CONFIG_FILE}"
         log_ok "기본 설정 파일 생성: ${CONFIG_FILE}"

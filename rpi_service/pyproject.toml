@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rpi-wifi-control"
 version = "0.1.0"
-description = "Bluetooth-controlled WiFi management for Raspberry Pi 4/5"
-requires-python = ">=3.11"
+description = "Bluetooth-controlled WiFi management for Raspberry Pi 4/5 and NVIDIA Jetson"
+requires-python = ">=3.10"
 authors = [{name = "axc", email = "axc@frameout.co.kr"}]
 license = {text = "MIT"}
 readme = "README.md"
@@ -17,6 +17,7 @@ classifiers = [
   "License :: OSI Approved :: MIT License",
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Topic :: System :: Networking",
