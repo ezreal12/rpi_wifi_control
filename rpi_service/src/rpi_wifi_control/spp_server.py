@@ -152,6 +152,7 @@ class SppServer:
             "Role": "server",
             "RequireAuthentication": dbus.Boolean(False),
             "RequireAuthorization": dbus.Boolean(False),
+            "AutoConnect": dbus.Boolean(False),
             "Channel": dbus.UInt16(22),
         }
         try:
