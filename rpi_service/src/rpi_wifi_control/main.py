@@ -68,6 +68,7 @@ async def amain() -> None:
 
     async def on_disconnect() -> None:
         logger.info("client disconnected")
+        await dispatcher.reset()
 
     spp_server = SppServer(
         on_message=on_message,

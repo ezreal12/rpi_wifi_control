@@ -99,6 +99,25 @@ class CommandDispatcher:
             self._worker = None
         logger.info("CommandDispatcher stopped")
 
+    async def reset(self) -> None:
+        """연결 해제 시 호출: 진행 중인 명령 취소 + 큐 비우기 + 워커 재시작."""
+        if not self._running:
+            return
+        if self._worker is not None and not self._worker.done():
+            self._worker.cancel()
+            try:
+                await self._worker
+            except (asyncio.CancelledError, Exception):
+                pass
+        while not self._queue.empty():
+            try:
+                self._queue.get_nowait()
+            except asyncio.QueueEmpty:
+                break
+        self._worker = asyncio.create_task(self._run(), name="command-dispatcher")
+        logger.info("CommandDispatcher reset (queue cleared, worker restarted)")
+
+
     # -----------------------------------------------------------------
     # Public API
     # -----------------------------------------------------------------
